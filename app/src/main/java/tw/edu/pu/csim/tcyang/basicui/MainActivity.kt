@@ -30,7 +30,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
-import androidx.compose.material3.Button
+import androidx.compose.material3.Button // 確保導入
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonDefaults.buttonColors
 import androidx.compose.material3.CheckboxDefaults.colors
@@ -94,21 +94,20 @@ fun MainContent(modifier: Modifier = Modifier) {
         }
     }
 
+    // 新增狀態來控制圖片切換 (來自上一個回答)
+    var isImageOne by remember { mutableStateOf(true) }
+    val currentImageResId = if (isImageOne) R.drawable.animal0 else R.drawable.animal1
+
+    // *** 新增狀態來控制 "test" 文字是否顯示 ***
+    var showTestText by remember { mutableStateOf(false) }
+
     Column(
-        // 1. 結合傳入的 modifier (包含 Scaffold 的內邊距)
-        // 2. 設定全螢幕 (.fillMaxSize())
-        // 3. 設定背景色 (.background(LightPurple))
         modifier = modifier
             .fillMaxSize()
             .background(LightPurple),
-
-        // 4. 設定水平置中
         horizontalAlignment = Alignment.CenterHorizontally,
-
-        // 5. 設定垂直靠上
         verticalArrangement = Arrangement.Top
     ) {
-        // 在這裡放置您的元件，例如：
         Text(
             text = stringResource(R.string.app_title),
             fontSize = 25.sp,
@@ -148,6 +147,7 @@ fun MainContent(modifier: Modifier = Modifier) {
             )
         }
 
+        // LazyRow (鴨子、企鵝等圖案)
         LazyRow {
             items(50) { index ->
                 Text(text = AnimalsName[index % 10])
@@ -156,11 +156,35 @@ fun MainContent(modifier: Modifier = Modifier) {
                     contentDescription = "可愛動物圖片",
                     modifier = Modifier.size(60.dp)
                 )
-
-
             }
         }
         Spacer(modifier = Modifier.size(10.dp))
+
+        // *** 在 LazyRow 和 下面的 Row 之間新增 test 按鈕 ***
+        Button(
+            onClick = {
+                // 按下去時切換 showTestText 的狀態
+                showTestText = !showTestText
+            },
+            modifier = Modifier.fillMaxWidth(0.5f),
+            colors = buttonColors(Color.Magenta)
+        ) {
+            Text(text = "按鈕測試", color = Color.White, fontSize = 20.sp)
+        }
+
+        // *** 根據狀態顯示 "test" 文字 ***
+        if (showTestText) {
+            Text(
+                text = "test",
+                color = Color.Black,
+                fontSize = 20.sp,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.size(10.dp)) // 在 test 相關元件和下一組按鈕之間增加間隔
+
+        // Row (歡迎修課、展翅飛翔、結束App)
         Row{
             Button(onClick = {mper?.release()
                 mper = null
@@ -184,10 +208,10 @@ fun MainContent(modifier: Modifier = Modifier) {
                 mper = null // 清除舊引用
                 mper = MediaPlayer.create(context, R.raw.fly)
                 mper?.start()  },
-            modifier = Modifier
-                .fillMaxWidth(0.5f)
-                .fillMaxHeight(0.4f),
-              colors = buttonColors(Color.Blue)
+                modifier = Modifier
+                    .fillMaxWidth(0.5f)
+                    .fillMaxHeight(0.4f),
+                colors = buttonColors(Color.Blue)
             ) {
                 Text(text = "展翅飛翔", color = Color.White)
                 Image(
@@ -200,21 +224,33 @@ fun MainContent(modifier: Modifier = Modifier) {
 
             Button(onClick = {
                 val activity = context as? Activity
-
                 activity?.finish() },
                 colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00BFFF)),
-
                 shape = CutCornerShape(10),
-
                 border = BorderStroke(1.dp, Color.Blue),
-
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 10.dp)
             ) {
                 Text(text = "結束App")
             }
         }
 
+        Spacer(modifier = Modifier.size(20.dp))
 
+        // 切換圖片的按鈕 (來自上一個回答)
+        Button(
+            onClick = { isImageOne = !isImageOne },
+            modifier = Modifier.fillMaxWidth(0.8f)
+        ) {
+            Text(text = "切換", fontSize = 18.sp)
+
+            Spacer(modifier = Modifier.size(8.dp))
+
+            Image(
+                painter = painterResource(id = currentImageResId),
+                contentDescription = "切換圖片",
+                modifier = Modifier.size(50.dp)
+            )
+        }
 
 
         @Composable
@@ -226,14 +262,10 @@ fun MainContent(modifier: Modifier = Modifier) {
         }
 
         @Composable
-        fun MainContentPreview() { // 更改函式名稱以匹配新的 Composable
+        fun MainContentPreview() {
             BasicUITheme {
-                MainContent() // 呼叫新的 MainContent
+                MainContent()
             }
         }
     }
 }
-
-
-
-
